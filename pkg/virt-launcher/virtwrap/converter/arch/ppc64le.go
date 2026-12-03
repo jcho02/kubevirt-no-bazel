@@ -20,6 +20,7 @@ import (
 	v1 "kubevirt.io/api/core/v1"
 
 	"kubevirt.io/kubevirt/pkg/virt-launcher/virtwrap/api"
+	"kubevirt.io/kubevirt/pkg/virt-launcher/virtwrap/converter/compute"
 )
 
 // Ensure that there is a compile error should the struct not implement the archConverter interface anymore.
@@ -69,12 +70,6 @@ func (converterPPC64) ShouldVerboseLogsBeEnabled() bool {
 	return false
 }
 
-func (converterPPC64) ShouldDisableLargeDecrementer() bool {
-	// QEMU probes /proc/device-tree/cpus/ for large decrementer support, which is masked
-	// for unprivileged containers. Disable the capability instead of requiring privileges.
-	return true
-}
-
 func (converterPPC64) HasVMPort() bool {
 	return false
 }
@@ -93,4 +88,8 @@ func (converterPPC64) IsMemfdSupported() bool {
 
 func (converterPPC64) LaunchSecurity(_ *v1.VirtualMachineInstance) *api.LaunchSecurity {
 	return nil
+}
+
+func (converterPPC64) Configurator() DomainConfigurator {
+	return compute.PPC64LEMachineDomainConfigurator{}
 }

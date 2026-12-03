@@ -4826,7 +4826,7 @@ var _ = Describe("Template", func() {
 		)
 
 		// libvirt needs SYS_RESOURCE to raise the QEMU RLIMIT_MEMLOCK on ppc64le guests. The decision follows the
-		// VMI architecture and only falls back to the cluster architecture when the VMI does not set one.
+		// VMI architecture, which the VMI mutating webhook defaults to the cluster default architecture.
 		DescribeTable("should only add SYS_RESOURCE to compute for ppc64le VMIs", func(clusterArch, vmiArch string, expectSysResource bool) {
 			config, kvStore, svc = configFactory(clusterArch)
 			vmi := api.NewMinimalVMI("fake-vmi")
@@ -4847,7 +4847,7 @@ var _ = Describe("Template", func() {
 			}
 			Fail("compute container not found")
 		},
-			Entry("ppc64le cluster, VMI architecture unset", "ppc64le", "", true),
+			Entry("ppc64le cluster, VMI architecture unset", "ppc64le", "", false),
 			Entry("amd64 cluster, VMI architecture unset", "amd64", "", false),
 			Entry("ppc64le cluster, ppc64le VMI", "ppc64le", "ppc64le", true),
 			Entry("amd64 cluster, ppc64le VMI", "amd64", "ppc64le", true),
